@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FBF6EC;
+  --bg-elevated: #ffffff;
+  --text: #141310;
+  --text-muted: #5b5647;
+  --border: #e6ddc9;
+  --tibeb-a: #E8A33D;
+  --tibeb-b: #1F3A2E;
+}
+
+.dark {
+  --bg: #12261C;
+  --bg-elevated: #1a3226;
+  --text: #FBF6EC;
+  --text-muted: #b9c9bd;
+  --border: #2C4F3D;
+  --tibeb-a: #E8A33D;
+  --tibeb-b: #C1432A;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Signature motif: a thin repeating triangle/zigzag strip inspired by
+   Ethiopian tibeb textile trim. Used sparingly as a section divider —
+   not decoration everywhere. */
+.tibeb-strip {
+  height: 6px;
+  width: 100%;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+.tibeb-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(135deg, var(--tibeb-a) 25%, transparent 25%),
+    linear-gradient(225deg, var(--tibeb-a) 25%, transparent 25%),
+    linear-gradient(45deg, var(--tibeb-b) 25%, transparent 25%),
+    linear-gradient(315deg, var(--tibeb-b) 25%, transparent 25%);
+  background-position: 6px 0, 6px 0, 0 0, 0 0;
+  background-size: 12px 6px;
+  background-repeat: repeat-x;
+}
+
+.card-surface {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+::selection {
+  background-color: var(--tibeb-a);
+  color: #141310;
+}

@@ -1,0 +1,66 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: adey-balitina-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: adey
+      POSTGRES_PASSWORD: adeypassword
+      POSTGRES_DB: adey_balitina
+    ports:
+      - '5432:5432'
+    volumes:
+      - adey_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U adey']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: adey-balitina-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://adey:adeypassword@postgres:5432/adey_balitina?schema=public
+      JWT_SECRET: ${JWT_SECRET:-replace-with-a-long-random-secret}
+      JWT_EXPIRES_IN: 7d
+      ADMIN_SEED_PASSWORD: ${ADMIN_SEED_PASSWORD:-ChangeMe123!}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-Adey Baltina <no-reply@adeybaltina.com>}
+      TELEBIRR_APP_ID: ${TELEBIRR_APP_ID:-}
+      TELEBIRR_APP_KEY: ${TELEBIRR_APP_KEY:-}
+      TELEBIRR_SHORT_CODE: ${TELEBIRR_SHORT_CODE:-}
+      TELEBIRR_PUBLIC_KEY: ${TELEBIRR_PUBLIC_KEY:-}
+      TELEBIRR_NOTIFY_URL: ${TELEBIRR_NOTIFY_URL:-}
+      TELEBIRR_RETURN_URL: ${TELEBIRR_RETURN_URL:-}
+      PORT: 4000
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - '4000:4000'
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: adey-balitina-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+    ports:
+      - '3000:3000'
+
+volumes:
+  adey_pgdata:
